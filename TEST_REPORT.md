@@ -6,13 +6,13 @@ Tests against the acceptance criteria in [SPECIFICATION.md](SPECIFICATION.md) §
 
 | | |
 |---|---|
-| Date | |
-| Commit tested | |
+| Date | 3 Dec 2026 (local tests) |
+| Commit tested | `2ca3d92` |
 | Local URL | http://localhost:3000 |
 | Render URL | |
 | PC browser | |
 | Smartphone / browser | |
-| Test users (labels) | A = , B = , C = (temporary, for T10) |
+| Test users (labels) | A = Mom, B = Rassoul, C = (temporary, for T13) |
 
 ## 1. Automated tests (`npm test`)
 
@@ -29,16 +29,16 @@ Data: test data only (spec §8).
 | ID | AC | Steps | Expected | Actual result | Pass / Fail |
 |---|---|---|---|---|---|
 | T01 | AC01 | Open the app while signed out. | Only the login screen is shown. | Not run | |
-| T02 | AC01 | `curl -i <URL>/api/items` (no token); same with `-H "Authorization: Bearer a.b.c"`; same for POST, PUT `/api/items/<id>` and DELETE `/api/items/<id>`. | 401 `{"error":"Please sign in."}` for every request. | Not run | |
-| T03 | AC01 | Bypass the server: `curl "<SUPABASE_URL>/rest/v1/items?select=*" -H "apikey: <publishable key>"`. | Error 401/42501 "permission denied", or an empty list: no item data. | Not run | |
-| T04 | AC02 | Sign in as A, then sign out. Repeat for B. Wrong password once. | Sign-in and sign-out work; wrong password shows "Wrong email or password." | Not run | |
-| T05 | AC02 | Look for a Sign Up button. Then call sign-up directly: `curl -X POST "<SUPABASE_URL>/auth/v1/signup" -H "apikey: <publishable key>" -H "Content-Type: application/json" -d '{"email":"new@example.com","password":"Test-12345"}'`. | No Sign Up button. API answers "Signups not allowed for this instance"; no new user under Authentication → Users. | Not run | |
-| T06 | AC03 | A on the smartphone adds `Milk, 2, Fridge, expires 10 Dec`. B on the PC presses Refresh. | B sees Milk × 2, Fridge, expires 10 Dec 2026, "Last changed by <A>". | Not run | |
-| T07 | AC04 | B edits Milk: quantity 2 → 1. A presses Refresh. | A sees × 1, "Last changed by <B>". | Not run | |
-| T08 | AC04 | A presses Delete on an item, then Cancel. Then Delete again and OK. B refreshes. | Cancel keeps the item; OK removes it for both users. | Not run | |
-| T09 | AC05 | Add one item in each place. Press All / Fridge / Wardrobe / Cupboard. | Each filter shows only items of that place; All shows everything, sorted by place then name. | Not run | |
-| T10 | AC06 | In the form, save with: empty name; name of only spaces; quantity -1; name of 101 characters. With curl, POST `"place":"garage"`. | Each is refused with a clear message next to the field (curl: 400 with `fields.place`). Nothing is saved. | Not run | |
-| T11 | AC06 | Add an item named `<b>bold</b><img src=x onerror=alert(1)>`. | The name is shown as that literal text; no bold, no image, no alert. | Not run | |
+| T02 | AC01 | `curl -i <URL>/api/items` (no token); same with `-H "Authorization: Bearer a.b.c"`; same for POST, PUT `/api/items/<id>` and DELETE `/api/items/<id>`. | 401 `{"error":"Please sign in."}` for every request. | 3 Dec 2026, local. 12 requests (4 endpoints × no token / `Bearer a.b.c` / a forged unsigned JWT): all returned 401 `{"error":"Please sign in."}`. | Pass |
+| T03 | AC01 | Bypass the server: `curl "<SUPABASE_URL>/rest/v1/items?select=*" -H "apikey: <publishable key>"`. | Error 401/42501 "permission denied", or an empty list: no item data. | 3 Dec 2026. GET `items`, GET `profiles` and POST `items` with only the publishable key: all returned 401 `42501 permission denied for table ...`. | Pass |
+| T04 | AC02 | Sign in as A, then sign out. Repeat for B. Wrong password once. | Sign-in and sign-out work; wrong password shows "Wrong email or password." | 3 Dec 2026, local (http://localhost:3000). Done by MRC; reported as working as expected. | Pass |
+| T05 | AC02 | Look for a Sign Up button. Then call sign-up directly: `curl -X POST "<SUPABASE_URL>/auth/v1/signup" -H "apikey: <publishable key>" -H "Content-Type: application/json" -d '{"email":"new@example.com","password":"Test-12345"}'`. | No Sign Up button. API answers "Signups not allowed for this instance"; no new user under Authentication → Users. | 3 Dec 2026. Sign-up API returned 422 `signup_disabled` "Signups not allowed for this instance". Login screen and dashboard user list checked by MRC: no Sign Up button, no extra user. | Pass |
+| T06 | AC03 | A on the smartphone adds `Milk, 2, Fridge, expires 10 Dec`. B on the PC presses Refresh. | B sees Milk × 2, Fridge, expires 10 Dec 2026, "Last changed by <A>". | 3 Dec 2026, local (http://localhost:3000). Done by MRC; reported as working as expected. Device not specified: repeat on a real smartphone in T16 (Render). | Pass |
+| T07 | AC04 | B edits Milk: quantity 2 → 1. A presses Refresh. | A sees × 1, "Last changed by <B>". | 3 Dec 2026, local (http://localhost:3000). Done by MRC; reported as working as expected. | Pass |
+| T08 | AC04 | A presses Delete on an item, then Cancel. Then Delete again and OK. B refreshes. | Cancel keeps the item; OK removes it for both users. | 3 Dec 2026, local (http://localhost:3000). Done by MRC; reported as working as expected. | Pass |
+| T09 | AC05 | Add one item in each place. Press All / Fridge / Wardrobe / Cupboard. | Each filter shows only items of that place; All shows everything, sorted by place then name. | 3 Dec 2026, local (http://localhost:3000). Done by MRC; reported as working as expected. | Pass |
+| T10 | AC06 | In the form, save with: empty name; name of only spaces; quantity -1; name of 101 characters. With curl, POST `"place":"garage"`. | Each is refused with a clear message next to the field (curl: 400 with `fields.place`). Nothing is saved. | 3 Dec 2026, local (http://localhost:3000). Done by MRC; reported as working as expected. | Pass |
+| T11 | AC06 | Add an item named `<b>bold</b><img src=x onerror=alert(1)>`. | The name is shown as that literal text; no bold, no image, no alert. | 3 Dec 2026, local (http://localhost:3000). Done by MRC; reported as working as expected. | Pass |
 | T12 | AC07 | Run the checks in DEPLOYMENT.md §6. In the browser, open DevTools → Sources and Network, and search for `sb_secret`, `service_role`, `sk-`. | No secret in the repository or the browser. Only the publishable key is visible (expected). | Not run | |
 | T13 | §7 (user deletion) | See the detailed steps below. | User deletion succeeds; the user's items stay and show "Unknown"; other users' edits are kept. | Not run | |
 | T14 | AC08 | Optional features (F06–F08), when implemented. Then remove `OPENAI_API_KEY` and restart. | Features work; without the key, the inventory still works and the recipe button is hidden. | Not run (not implemented) | |
