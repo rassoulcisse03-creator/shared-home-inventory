@@ -43,7 +43,7 @@ Data: test data only (spec §8).
 | T13 | §7 (user deletion) | See the detailed steps below. | User deletion succeeds; the user's items stay and show "Unknown"; other users' edits are kept. | Not run | |
 | T14 | AC08 | Optional features (F06–F08), when implemented. Then remove `OPENAI_API_KEY` and restart. | Features work; without the key, the inventory still works and the recipe button is hidden. | Not run (not implemented) | |
 | T15 | AC09 | Another person (or you, in a new folder) follows README and DEPLOYMENT with a new Supabase project. | The app runs locally and on Render without extra help. | Not run | |
-| T16 | — | Repeat T06–T09 on the Render URL on the PC and on the smartphone. | Same results as locally; the layout is readable on the phone and the buttons are easy to tap. | 3 Dec 2026, server checks from the command line only: HTTPS works and HTTP redirects to it (301); `/api/config` returns 200 with public values only; `/api/items` without a token or with a fake token returns 401; the security headers (CSP, nosniff, DENY, no-referrer) are present; no secret in the served files. PC and smartphone tests by a person: not run yet. | Partial |
+| T16 | — | Repeat T06–T09 on the Render URL on the PC and on the smartphone. | Same results as locally; the layout is readable on the phone and the buttons are easy to tap. | 3 Dec 2026, server checks from the command line only: HTTPS works and HTTP redirects to it (301); `/api/config` returns 200 with public values only; `/api/items` without a token or with a fake token returns 401; the security headers (CSP, nosniff, DENY, no-referrer) are present; no secret in the served files. PC and smartphone on the Render URL: done by MRC on 3 Dec 2026 (steps T06–T09 across both devices); reported as working as expected, including on the phone. | Pass |
 
 ### T13: delete a user who has items
 
@@ -80,4 +80,4 @@ Actual result: Not run
 | Item | Status |
 |---|---|
 | F06 expiry colours, F07 shopping list, F08 AI recipe | Not implemented (Phase 2) |
-| Render deployment | Deployed 3 Dec 2026; PC and smartphone tests (T16) not run yet |
+| Render deployment | Deployed and tested on PC and smartphone, 3 Dec 2026 |
