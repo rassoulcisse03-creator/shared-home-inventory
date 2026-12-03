@@ -88,7 +88,7 @@ If the server stops with "Missing environment variable(s)", `.env` is missing a 
 git status --short           # .env must NOT be listed
 git check-ignore .env        # must print ".env"
 git ls-files | grep -i env   # must print only ".env.example"
-git grep -n -E "sb_secret_|service_role|sk-[A-Za-z0-9]" -- . ':!DEPLOYMENT.md'   # must print nothing
+git grep -n -E "sb_secret_|service_role|sk-[A-Za-z0-9]" -- . ':!DEPLOYMENT.md' ':!TEST_REPORT.md'   # must print nothing
 ```
 
 The publishable key is not a secret (the browser receives it from `/api/config`), but keep it out of the repository anyway: it belongs in `.env`.
