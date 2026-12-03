@@ -3,6 +3,9 @@
 const path = require('node:path');
 const express = require('express');
 const { configRouter } = require('./routes/config');
+const { itemsRouter } = require('./routes/items');
+const { requireAuth } = require('./auth');
+const { createUserClient: defaultCreateUserClient } = require('./supabase');
 
 function securityHeaders(config) {
   const csp = [
@@ -27,7 +30,9 @@ function securityHeaders(config) {
   };
 }
 
-function createApp(config) {
+// deps.createUserClient can be replaced in tests (no real Supabase needed).
+function createApp(config, deps = {}) {
+  const createUserClient = deps.createUserClient || defaultCreateUserClient;
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // Render terminates HTTPS in front of the app
@@ -36,8 +41,9 @@ function createApp(config) {
   app.use(express.json({ limit: '10kb' }));
 
   // API
-  app.use('/api/config', configRouter(config));
-  app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+  app.use('/api/config', configRouter(config)); // public
+  app.use('/api/items', requireAuth(config, createUserClient), itemsRouter());
+  app.use('/api',(req, res) => res.status(404).json({ error: 'Not found' }));
 
   // Frontend: static files + the supabase-js browser build from node_modules (version pinned by the lockfile)
   app.get('/vendor/supabase.js', (req, res) => {
