@@ -50,15 +50,26 @@ end;
 $$;
 
 -- On update: record the editor and time; id and creation fields cannot change.
-create function public.items_before_update()
+create or replace function public.items_before_update()
 returns trigger
 language plpgsql
 set search_path = ''
 as $$
 begin
   new.id         := old.id;
-  new.created_by := old.created_by;
   new.created_at := old.created_at;
+
+  -- Deleting a user from Supabase Auth runs ON DELETE SET NULL, which is an UPDATE that sets
+  -- created_by and/or updated_by to null. Clients cannot write these columns (see the column
+  -- grants below), so a change from a value to null can only come from that cascade:
+  -- let it through and keep the rest of the row (last editor, updated_at) as it was.
+  if (new.created_by is null and old.created_by is not null)
+     or (new.updated_by is null and old.updated_by is not null) then
+    return new;
+  end if;
+
+  -- Normal edit by a signed-in user.
+  new.created_by := old.created_by;
   new.updated_by := auth.uid();
   new.updated_at := pg_catalog.now();
   return new;

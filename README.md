@@ -87,4 +87,5 @@ Items are returned with `created_by_label` and `updated_by_label` (from the `pro
 
 - [SPECIFICATION.md](SPECIFICATION.md): approved requirements
 - [DEPLOYMENT.md](DEPLOYMENT.md): Supabase, local and Render setup
-- USER_GUIDE.md and TEST_REPORT.md: to be added after testing
+- [TEST_REPORT.md](TEST_REPORT.md): test steps and actual results
+- USER_GUIDE.md: to be added after testing
