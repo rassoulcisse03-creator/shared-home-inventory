@@ -21,7 +21,7 @@ test('readConfig: AI is off without OPENAI_API_KEY', () => {
 });
 
 test('GET /api/config returns only public values', async () => {
-  const config = readConfig({ ...base, OPENAI_API_KEY: 'sk-secret-value' });
+  const config = readConfig({ ...base, OPENAI_API_KEY: 'dummy-openai-key-for-test' });
   const server = createApp(config).listen(0);
   try {
     const { port } = server.address();
@@ -33,7 +33,7 @@ test('GET /api/config returns only public values', async () => {
       supabasePublishableKey: base.SUPABASE_PUBLISHABLE_KEY,
       aiAvailable: true,
     });
-    assert.ok(!text.includes('sk-secret-value'));
+    assert.ok(!text.includes('dummy-openai-key-for-test'));
   } finally {
     server.close();
   }
