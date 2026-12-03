@@ -2,7 +2,7 @@
 
 Application specification | KIC Advanced Information Network | 3 December 2026 | v1.1 (reviewed and approved)
 
-Change log: v1.1 (3 Dec 2026, approved by MRC) adds the `profiles` table for user labels (§7, §8) and states how the database fills created_by / updated_by.
+Change log: v1.1 (3 Dec 2026, approved by MRC) adds the `profiles` table for user labels (§7, §8) and states how the database fills created_by / updated_by (nullable, ON DELETE SET NULL); F02 names must not be blank.
 
 ## 1. Purpose and scope
 Build a small web application that lets the members of one family keep a shared list of the things stored in their home (fridge, wardrobe, cupboard), so they know what they have without opening every cupboard. The same application must work on a PC and a smartphone. This is a classroom prototype, not a production service.
@@ -38,7 +38,7 @@ Out of scope: several households, barcode scanning, photos, notifications by ema
 
 ## 5. Functional requirements
 - F01 Authentication: email/password sign-in, sign-out, session handling. Signed-out users see only the login screen; protected APIs reject missing or invalid tokens.
-- F02 Add item: name (1-100 characters, required), quantity (whole number 0-999, default 1), place (Fridge, Wardrobe or Cupboard, required), expiry date (optional), note (0-200 characters, optional). The server records who created it and when.
+- F02 Add item: name (1-100 characters, required, not blank: at least one non-space character), quantity (whole number 0-999, default 1), place (Fridge, Wardrobe or Cupboard, required), expiry date (optional), note (0-200 characters, optional). The server records who created it and when.
 - F03 View items: list all household items, sorted by place then name. Show name, quantity, place, expiry date, note, and who last changed it. Filter buttons: All / Fridge / Wardrobe / Cupboard. Refresh button.
 - F04 Edit item: any signed-in family member can change any field. The server records who changed it and when.
 - F05 Delete item: any signed-in family member can delete an item after a confirmation dialog.
@@ -54,7 +54,7 @@ Out of scope: several households, barcode scanning, photos, notifications by ema
 - One responsive layout, readable on a phone, touch-friendly buttons.
 
 ## 7. Data and API design
-Table `items`: id (UUID primary key), name (text), quantity (integer, default 1), place (text, one of 'fridge', 'wardrobe', 'cupboard'), expiry_date (date, nullable), note (text, nullable), created_by (UUID -> auth.users), created_at (timestamptz, default now), updated_by (UUID -> auth.users), updated_at (timestamptz). Database CHECK constraints repeat the validation rules of F02. No passwords stored in this table. Users are shown by a short label, not their email. On insert, updated_by and updated_at equal created_by and created_at. The database sets created_by (default auth.uid()) and, on every update, updated_by = auth.uid() and updated_at = now() through a trigger; created_by and created_at cannot be changed.
+Table `items`: id (UUID primary key), name (text), quantity (integer, default 1), place (text, one of 'fridge', 'wardrobe', 'cupboard'), expiry_date (date, nullable), note (text, nullable), created_by (UUID -> auth.users), created_at (timestamptz, default now), updated_by (UUID -> auth.users), updated_at (timestamptz). Database CHECK constraints repeat the validation rules of F02. No passwords stored in this table. Users are shown by a short label, not their email. created_by and updated_by are nullable with ON DELETE SET NULL: if a user is deleted from Supabase Auth, their items are kept and the author is shown as "Unknown". On insert, updated_by and updated_at equal created_by and created_at. The database sets created_by (default auth.uid()) and, on every update, updated_by = auth.uid() and updated_at = now() through a trigger; created_by and created_at cannot be changed.
 
 Table `profiles`: id (UUID primary key -> auth.users), label (text, 1-30 characters, e.g. "Mom"). It holds the short label shown instead of the email. RLS enabled: authenticated users can select all rows; nobody can insert, update or delete through the API. The developer fills it once in the Supabase SQL Editor after creating the users. An item whose author has no profile row is shown as "Unknown".
 
@@ -89,7 +89,7 @@ Endpoints (all except config require authentication):
 - AC03: user A adds an item on a phone; user B sees it on a PC after Refresh, with correct place and author.
 - AC04: user B edits the quantity of A's item; A sees the new value after Refresh. Either user can delete an item after confirmation.
 - AC05: the place filters show only the matching items.
-- AC06: invalid input (empty name, negative quantity, unknown place, name over 100 characters) is rejected with a clear message; HTML-like text is shown as plain text.
+- AC06: invalid input (empty or blank name, negative quantity, unknown place, name over 100 characters) is rejected with a clear message; HTML-like text is shown as plain text.
 - AC07: no secret appears in the browser files, the repository or the documentation.
 - AC08: (optional features) expiry colours, shopping list and recipe idea work when implemented; when the AI is off or fails, the inventory still works.
 - AC09: another developer can recreate the app by following README and DEPLOYMENT.
